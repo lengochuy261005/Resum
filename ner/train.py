@@ -26,7 +26,7 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
-from .data import NerDataset, label_list, load_ls_export, make_collate, split_by_cv, task_examples
+from .data import NerDataset, expand, label_list, load_ls_export, make_collate, split_by_cv, task_examples
 from .metrics import prf
 from .model import TransformerCRF
 
@@ -82,11 +82,16 @@ class NerTrainer:
     def evaluate(self, split: str) -> dict:
         self.model.eval()
         gold, pred = [], []
+        items, k = self.loaders[split].dataset.items, 0  # eval loaders are not shuffled
         for batch in self.loaders[split]:
             batch = self._to_device(batch)
             for p, t, m in zip(self.model.decode(batch), batch["tags"], batch["word_mask"], strict=True):
-                gold.append([self.labels[i] for i in t[m].tolist()])
-                pred.append([self.labels[i] for i in p])
+                g, pr = [self.labels[i] for i in t[m].tolist()], [self.labels[i] for i in p]
+                if "groups" in items[k]:  # word segmentation: score on the syllable words
+                    g, pr = items[k]["word_tags"], expand(pr, items[k]["groups"])
+                gold.append(g)
+                pred.append(pr)
+                k += 1
         return prf(gold, pred)
 
     def fit(self, epochs: int, patience: int) -> None:
@@ -166,6 +171,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--no-crf", action="store_true")
     ap.add_argument("--no-section", action="store_true")
+    ap.add_argument("--wseg", action="store_true", help="feed VnCoreNLP-segmented words to the encoder (ner/wseg.py)")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -190,12 +196,17 @@ def main() -> None:
         splits = dict(zip(("train", "dev", "test"), split_by_cv(examples, args.seed), strict=True))
     else:
         ap.error("give --export or --train/--test")
+    if args.wseg:  # PhoBERT input = segmented words; labels/metrics stay on syllables
+        from .wseg import Segmenter
+        seg, n_units, n_words = Segmenter(), 0, 0
+        for ex in (e for exs in splits.values() for e in exs):
+            ex.units, ex.groups = seg.group(ex.words, ex.breaks)
+            n_units, n_words = n_units + len(ex.units), n_words + len(ex.words)
+        log.info("word segmentation: %d syllable tokens -> %d units", n_words, n_units)
     labels = label_list([e for ex in splits.values() for e in ex])
     label2id = {t: i for i, t in enumerate(labels)}
     log.info("sections %s, tags = %s", {k: len(v) for k, v in splits.items()}, labels)
 
-    # ponytail: syllable-level input; PhoBERT was pretrained on word-segmented text (RDRSegmenter),
-    # add segmentation here if PhoBERT lags XLM-R on the dev set.
     tok = AutoTokenizer.from_pretrained(args.model)
     collate = make_collate(tok.pad_token_id)
     loaders = {name: DataLoader(NerDataset(ex, tok, label2id, args.max_len, use_section=not args.no_section),

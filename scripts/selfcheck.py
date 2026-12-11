@@ -13,7 +13,7 @@ MODULES = [
     "cvparse.doc_reader", "cvparse.pdf_layout", "cvparse.regex_fields", "cvparse.structure",
     "ner.data", "ner.predict", "ner.weak_label",
     "match.jd", "match.metrics", "match.similar", "match.taxonomy",
-    "rag.rag", "training.lm_lines", "scripts.e2e_eval",
+    "rag.rag", "training.lm_lines", "training.tighten_boxes", "ner.wseg", "scripts.e2e_eval",
 ]
 
 

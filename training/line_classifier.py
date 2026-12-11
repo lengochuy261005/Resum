@@ -348,7 +348,7 @@ def run(args) -> None:
             gt_boxes[(d.cv, page)] = _gt_boxes(DATASET_DIR / "labels" / "test" / f"{d.cv}_page_{page + 1:03d}.txt", W, H)
     box_scores = {}
     for w in ([] if args.no_yolo else args.weights):  # one row per YOLO checkpoint: yolo:<stem>
-        name = f"yolo:{w.stem}"
+        name = f"yolo:{w.parent.name}/{w.stem}"  # v3 and v5 share stems (yolo11s_coco)
         raw = {}
         for s in preds:
             preds[s][name], ms, raw[s] = yolo_preds(data[s], s, w, args.imgsz, args.conf)

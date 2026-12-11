@@ -12,7 +12,7 @@ from pathlib import Path
 
 import torch
 
-from .data import TOKEN_RE, Example, NerDataset, make_collate
+from .data import TOKEN_RE, Example, NerDataset, expand, line_breaks, make_collate
 from .metrics import spans as bio_spans
 from .model import TransformerCRF
 
@@ -33,6 +33,10 @@ class NerPredictor:
         self.model.load_state_dict(ckpt["model_state_dict"])
         self.model.to(self.device).eval()
         self.collate = make_collate(self.tok.pad_token_id)
+        self.seg = None
+        if cfg.get("wseg"):
+            from .wseg import Segmenter
+            self.seg = Segmenter()
 
     def predict(self, text: str, sections: list, batch_size: int = 16) -> list[tuple[int, int, str]]:
         """-> [(char_start, char_end, type)] over the whole CV text. All chunks of all sections
@@ -42,8 +46,10 @@ class NerPredictor:
             words = list(TOKEN_RE.finditer(text[s:e]))
             if not words:
                 continue
-            ds = NerDataset([Example("", sec, [w.group() for w in words], ["O"] * len(words))],
-                            self.tok, {"O": 0}, self.max_len, self.use_section)
+            ex = Example("", sec, [w.group() for w in words], ["O"] * len(words))
+            if self.seg:
+                ex.units, ex.groups = self.seg.group(ex.words, line_breaks(text[s:e], words))
+            ds = NerDataset([ex], self.tok, {"O": 0}, self.max_len, self.use_section)
             secs.append((s, words))
             items += ds.items
             n_chunks.append(len(ds.items))
@@ -55,7 +61,10 @@ class NerPredictor:
         out, k = [], 0
         for (s, words), n in zip(secs, n_chunks, strict=True):
             # chunks are consecutive slices of the section's words, each led by the prefix
-            tags = [self.labels[t] for row in rows[k:k + n] for t in row[n_prefix:]]
+            tags = []
+            for row, item in zip(rows[k:k + n], items[k:k + n], strict=True):
+                row = [self.labels[t] for t in row]
+                tags += (expand(row, item["groups"]) if "groups" in item else row)[n_prefix:]
             k += n
             tags += ["O"] * (len(words) - len(tags))  # over-long chunk truncated by _encode
             for a, b, typ in sorted(bio_spans(tags[:len(words)])):

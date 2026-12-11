@@ -26,6 +26,24 @@ class Example:
     section: str
     words: list[str]
     tags: list[str]
+    # word segmentation (ner/wseg.py): model input units ("Kế_toán") and how many words each covers;
+    # labels and metrics stay on `words`
+    units: list[str] | None = None
+    groups: list[int] | None = None
+    breaks: list[int] | None = None  # indices of words that start a new line (segmentation stays inside a line)
+
+
+def line_breaks(text: str, matches: list) -> list[int]:
+    """Indices of the TOKEN_RE matches preceded by a line break in `text`."""
+    return [i for i in range(1, len(matches)) if "\n" in text[matches[i - 1].end():matches[i].start()]]
+
+
+def expand(unit_tags: list[str], groups: list[int]) -> list[str]:
+    """Unit-level tags -> word-level tags: the other words of a unit continue its entity (I-)."""
+    out = []
+    for t, n in zip(unit_tags, groups, strict=False):
+        out += [t] + ["O" if t == "O" else f"I-{t[2:]}"] * (n - 1)
+    return out
 
 
 def bio_tags(text: str, spans: list[tuple[int, int, str]]) -> tuple[list[str], list[str]]:
@@ -62,7 +80,8 @@ def task_examples(task: dict) -> list[Example]:
         # NER spans crossing a section boundary are dropped
         words, tags = bio_tags(text[s:e], [(a - s, b - s, t) for a, b, t in ner if s <= a and b <= e])
         if words:
-            examples.append(Example(cv, lab, words, tags))
+            examples.append(Example(cv, lab, words, tags,
+                                    breaks=line_breaks(text[s:e], list(TOKEN_RE.finditer(text[s:e])))))
     return examples
 
 
@@ -100,18 +119,28 @@ class NerDataset(Dataset):
         budget = max_len - 2  # [CLS] ... [SEP]
         for ex in examples:
             prefix = [ex.section, ":"] if use_section else []
-            pieces = [tokenizer.tokenize(w) or [tokenizer.unk_token] for w in ex.words]
+            words, groups = (ex.units, ex.groups) if ex.groups else (ex.words, [1] * len(ex.words))
+            first = [0]  # index in ex.words of each unit's first word
+            for n in groups[:-1]:
+                first.append(first[-1] + n)
+            tags = [ex.tags[i] for i in first]  # a unit takes the tag of its first word
+            pieces = [tokenizer.tokenize(w) or [tokenizer.unk_token] for w in words]
             pre_pieces = [tokenizer.tokenize(w) for w in prefix]
             start = 0
-            while start < len(ex.words):
+            while start < len(words):
                 used, end = sum(map(len, pre_pieces)), start
-                while end < len(ex.words) and used + len(pieces[end]) <= budget:
+                while end < len(words) and used + len(pieces[end]) <= budget:
                     used += len(pieces[end])
                     end += 1
                 end = max(end, start + 1)  # a single over-long word still makes progress
-                self.items.append(self._encode(tokenizer, pre_pieces + pieces[start:end],
-                                               ["O"] * len(prefix) + ex.tags[start:end],
-                                               label2id, max_len))
+                item = self._encode(tokenizer, pre_pieces + pieces[start:end],
+                                    ["O"] * len(prefix) + tags[start:end], label2id, max_len)
+                if ex.groups:  # for scoring on words: unit predictions are expanded with `groups`
+                    g = ([1] * len(prefix) + groups[start:end])[:len(item["word_index"])]
+                    w0 = first[start]
+                    item["groups"] = g
+                    item["word_tags"] = (["O"] * len(prefix) + ex.tags[w0:w0 + sum(groups[start:end])])[:sum(g)]
+                self.items.append(item)
                 start = end
 
     @staticmethod

@@ -1,6 +1,7 @@
 """5-fold cross-validation of the NER model over the real CVs (data["real_cv"]) of data/processed/ner/v2.
 
     python -m scripts.ner_kfold                 # build folds, train one model per fold, summarize
+    python -m scripts.ner_kfold --wseg          # same folds, PhoBERT reads VnCoreNLP-segmented words
     python -m scripts.ner_kfold --summary-only
 
 Each fold: test_real = 1/5 of the real CVs (split by CV, seed 42); train = every template CV of v2/train.json
@@ -74,8 +75,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--wseg", action="store_true")
     args = ap.parse_args()
-    run_root = ROOT / "experiments/ner" / f"kfold_s{args.seed}"
+    tag = "kfold_wseg" if args.wseg else "kfold"
+    run_root = ROOT / "experiments/ner" / f"{tag}_s{args.seed}"
     if not args.summary_only:
         env = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONIOENCODING": "utf-8",
                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
@@ -86,11 +89,11 @@ def main() -> None:
             out.mkdir(parents=True, exist_ok=True)
             cmd = [sys.executable, "-m", "ner.train", "--train", str(d / "train.json"), "--test", str(SRC / "test.json"),
                    "--test-real", str(d / "test_real.json"), "--model", "vinai/phobert-base", "--batch", "8",
-                   "--epochs", "20", "--patience", "5", "--seed", str(args.seed), "--out", str(out)]
+                   "--epochs", "20", "--patience", "5", "--seed", str(args.seed), "--out", str(out)] + (["--wseg"] if args.wseg else [])
             print(f"START fold{k}", flush=True)
             with open(out.parent / f"fold{k}.stdout.log", "w", encoding="utf-8") as log:
                 subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-    summarize(run_root, ROOT / "outputs/ner" / f"kfold_{date.today()}")
+    summarize(run_root, ROOT / "outputs/ner" / f"{tag}_{date.today()}")
 
 
 if __name__ == "__main__":
