@@ -28,6 +28,8 @@ export interface Answer { question: string; mode: string; filters: Filters; answ
 
 const norm = (s: string) => s.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 const tokens = (s: string) => norm(s).match(/[\p{L}\p{M}\p{N}_]+/gu) ?? [];   // Python \w+
+// syllables + syllable bigrams, same as rag.rag.terms in Python
+const terms = (s: string) => { const t = tokens(s); return t.concat(t.slice(1).map((b, i) => `${t[i]}_${b}`)); };
 
 export const CHUNKS: Chunk[] = COLLECTION.chunks.map(([cv, section, name, text], id) => ({
   id, cv, section, name, text,
@@ -43,7 +45,7 @@ class BM25 {
   private b: number;
   constructor(docs: string[], k1 = 1.5, b = 0.75) {
     this.k1 = k1; this.b = b;
-    this.tfs = docs.map(d => { const m = new Map<string, number>(); for (const t of tokens(d)) m.set(t, (m.get(t) ?? 0) + 1); return m; });
+    this.tfs = docs.map(d => { const m = new Map<string, number>(); for (const t of terms(d)) m.set(t, (m.get(t) ?? 0) + 1); return m; });
     this.lens = this.tfs.map(tf => [...tf.values()].reduce((a, v) => a + v, 0));
     this.avg = this.lens.reduce((a, v) => a + v, 0) / Math.max(docs.length, 1);
     const df = new Map<string, number>();
@@ -51,7 +53,7 @@ class BM25 {
     for (const [t, n] of df) this.idf.set(t, Math.log(1 + (docs.length - n + 0.5) / (n + 0.5)));
   }
   scores(query: string): number[] {
-    const q = [...new Set(tokens(query))];
+    const q = [...new Set(terms(query))];
     return this.tfs.map((tf, i) => {
       const base = this.k1 * (1 - this.b + this.b * this.lens[i] / Math.max(this.avg, 1e-9));
       let s = 0;

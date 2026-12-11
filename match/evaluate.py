@@ -7,7 +7,7 @@
 
 Variants: bm25 (lexical baseline: BM25 of the JD text over the CV profiles), semantic_only (E5),
 skills_only, semantic+skills, factors_no_semantic (match.yaml weights without E5), full (match.yaml).
-The template pools the top-N of `full` and `bm25`, so the labels are not biased towards one ranker.
+The template pools the top-N of `full`, `bm25` and `semantic_only`, so the labels are not biased towards one ranker.
 
 Relevance CSV: columns jd, cv, relevance (0 = not relevant, 1 = partly, 2 = good fit); missing pairs = 0.
 --proxy: a CV is relevant (gain 1) when its job title contains one of the "# proxy_titles:" words of
@@ -97,15 +97,18 @@ def main() -> None:
         path = args.out / "relevance_template.csv"
         with open(path, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["jd", "cv", "rank", "score", "job_title", "relevance"])
+            w.writerow(["jd", "jd_title", "cv", "rank", "score", "job_title", "years", "skills", "relevance"])
+            prof = {c.cv: c for c in matcher.cvs}
             for name, jd in jds.items():
                 top = matcher.rank(jd, None, variant_weights("factors_no_semantic" if args.no_semantic else "full", matcher.cfg))
                 rank = {m.cv: (i, m) for i, m in enumerate(top, 1)}
                 pool = [m.cv for m in top[:args.make_template]]
-                pool += [c for c in ranked_cvs(matcher, jd, "bm25", bm25)[:args.make_template] if c not in pool]
-                for cv in pool:
+                for other in ["bm25"] + ([] if args.no_semantic else ["semantic_only"]):  # pool: no ranker bias
+                    pool += [c for c in ranked_cvs(matcher, jd, other, bm25)[:args.make_template] if c not in pool]
+                for cv in sorted(pool, key=lambda c: rank[c][0]):
                     i, m = rank[cv]
-                    w.writerow([name, m.cv, i, m.score, " ".join((m.job_title or "").split()), ""])
+                    w.writerow([name, jd.title, m.cv, i, m.score, " ".join((m.job_title or "").split()),
+                                round(prof[cv].years, 1), ", ".join(prof[cv].skills[:12]), ""])
         print(f"-> {path} (điền cột relevance 0/1/2 rồi chạy --labels)")
         return
 

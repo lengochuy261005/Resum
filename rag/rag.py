@@ -52,6 +52,12 @@ SECTION_HINTS = {
 KB_HINTS = ["cần kỹ năng", "kỹ năng gì", "kỹ năng nào", "yêu cầu gì", "cần những gì", "cần biết gì", "what skills"]
 FIT_HINTS = ["phù hợp", "cho vị trí", "ứng tuyển vị trí", "làm vị trí", "tìm ứng viên", "suitable for"]
 _TOKEN = re.compile(r"\w+")
+
+
+def terms(text: str) -> list[str]:
+    """Syllables plus syllable bigrams, so "kế toán" also matches as one term ("kế_toán")."""
+    toks = _TOKEN.findall(norm(text))
+    return toks + [f"{a}_{b}" for a, b in zip(toks, toks[1:])]
 _TAX = None
 
 
@@ -127,7 +133,7 @@ def make_chunks(records: list[dict], max_chars: int = MAX_CHARS) -> list[Chunk]:
 
 class BM25:
     def __init__(self, docs: list[str], k1: float = 1.5, b: float = 0.75) -> None:
-        self.tfs = [Counter(_TOKEN.findall(norm(d))) for d in docs]
+        self.tfs = [Counter(terms(d)) for d in docs]
         self.lens = np.array([sum(tf.values()) for tf in self.tfs], np.float32)
         self.avg = float(self.lens.mean()) if len(docs) else 0.0
         df = Counter(t for tf in self.tfs for t in tf)
@@ -135,7 +141,7 @@ class BM25:
         self.k1, self.b = k1, b
 
     def scores(self, query: str) -> np.ndarray:
-        q = set(_TOKEN.findall(norm(query)))
+        q = set(terms(query))
         out = np.zeros(len(self.tfs), np.float32)
         for i, tf in enumerate(self.tfs):
             denom_base = self.k1 * (1 - self.b + self.b * self.lens[i] / max(self.avg, 1e-9))
