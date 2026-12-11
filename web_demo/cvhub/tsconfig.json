@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": { "ignoreDeprecations": "6.0", "baseUrl": ".", "paths": { "@/*": ["./src/*"] }, "tsBuildInfoFile": "../node_modules/.tmp/cvhub.tsbuildinfo" },
+  "include": ["src"]
+}

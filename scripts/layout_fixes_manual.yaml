@@ -1,0 +1,73 @@
+# Hand fixes for the YOLO layout boxes, applied by scripts/fix_layout_boxes.py after the automatic fixes.
+# Found by scripts/audit_layout_boxes.py + review of the rendered pages (2026-12-08).
+# Coordinates are normalized to the page (0..1, origin top-left); `at` picks the smallest box holding that point.
+# Rule used: the label follows the CONTENT of the block, not the (sometimes wrong) template heading.
+
+# --- whole box with the wrong class -------------------------------------------------------------------
+- {cv: CV_3,   page: 1, op: relabel, at: [0.20, 0.82], to: EDUCATION,  note: "'Học vấn' (course) was SUMMARY"}
+- {cv: CV_149, page: 1, op: relabel, at: [0.50, 0.75], to: EXPERIENCE, note: "'Kinh nghiệm làm việc' was SKILLS"}
+- {cv: CV_276, page: 1, op: relabel, at: [0.30, 0.73], to: EDUCATION,  note: "'Trình độ học vấn' was EXPERIENCE"}
+- {cv: CV_264, page: 1, op: relabel, at: [0.25, 0.56], to: SUMMARY,    note: "'Mục tiêu nghề nghiệp' was EDUCATION"}
+- {cv: CV_267, page: 1, op: relabel, at: [0.15, 0.75], to: SKILLS,     note: "'Kỹ năng' was EXPERIENCE"}
+- {cv: CV_299, page: 1, op: relabel, at: [0.60, 0.40], to: SUMMARY,    note: "'Mục tiêu nghề nghiệp' was EXPERIENCE"}
+- {cv: CV_292, page: 1, op: relabel, at: [0.50, 0.77], to: EDUCATION,  note: "'Chứng chỉ' (THPT) was SUMMARY"}
+- {cv: CV_239, page: 1, op: relabel, at: [0.48, 0.91], to: CONTACT,    note: "'Liên hệ' was SUMMARY"}
+# phone / e-mail lines boxed as JOB_TITLE (class 8 instead of 1)
+- {cv: CV_43,  page: 1, op: relabel, at: [0.22, 0.86],  to: CONTACT, note: "contact block was JOB_TITLE"}
+- {cv: CV_51,  page: 1, op: relabel, at: [0.50, 0.904], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_101, page: 1, op: relabel, at: [0.50, 0.973], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_205, page: 1, op: relabel, at: [0.48, 0.964], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_234, page: 1, op: relabel, at: [0.83, 0.183], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_248, page: 1, op: relabel, at: [0.72, 0.345], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_144, page: 1, op: relabel, at: [0.47, 0.94],  to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_226, page: 1, op: relabel, at: [0.50, 0.932], to: CONTACT, note: "contact line was JOB_TITLE"}
+- {cv: CV_279, page: 1, op: relabel, at: [0.50, 0.104], to: CONTACT, note: "contact line was JOB_TITLE"}
+
+# --- content with no box ------------------------------------------------------------------------------
+- {cv: CV_11,  page: 1, op: add, cls: EDUCATION, box: [0.525, 0.590, 0.925, 0.755], note: "whole 'Học vấn' section unboxed"}
+- {cv: CV_49,  page: 2, op: add, cls: OTHER,     box: [0.080, 0.815, 0.890, 0.935], note: "'Người tham chiếu' (references) unboxed"}
+- {cv: CV_273, page: 1, op: add, cls: SUMMARY,   box: [0.445, 0.030, 0.970, 0.158], note: "career objective unboxed"}
+- {cv: CV_187, page: 1, op: add, cls: SUMMARY,   box: [0.575, 0.780, 0.955, 0.955], note: "'Triết lý trong công việc' unboxed"}
+- {cv: CV_288, page: 1, op: add, cls: CONTACT,   box: [0.045, 0.365, 0.410, 0.460], note: "'PROFILE': name, birth date, address"}
+- {cv: CV_288, page: 1, op: add, cls: EDUCATION, box: [0.045, 0.460, 0.410, 0.533], note: "'PROFILE': university, major, GPA, IELTS"}
+- {cv: CV_91,  page: 1, op: set, at: [0.15, 0.50], box: [0.040, 0.237, 0.310, 0.670], note: "CONTACT grown up over 'Lý lịch' (name, birth date)"}
+- {cv: CV_91,  page: 1, op: add, cls: CONTACT,   box: [0.040, 0.680, 0.300, 0.775], note: "'Mạng xã hội' unboxed"}
+- {cv: CV_91,  page: 1, op: add, cls: CONTACT,   box: [0.040, 0.890, 0.910, 0.913], note: "footer web / phone / e-mail unboxed"}
+- {cv: CV_294, page: 1, op: set, at: [0.13, 0.75], box: [0.025, 0.560, 0.270, 0.822], note: "CONTACT grown up over birth date"}
+- {cv: CV_96,  page: 1, op: add, cls: CONTACT,   box: [0.300, 0.955, 0.945, 0.976], note: "address footer unboxed"}
+- {cv: CV_47,  page: 1, op: add, cls: CONTACT,   box: [0.045, 0.925, 0.405, 0.956], note: "address unboxed"}
+- {cv: CV_110, page: 1, op: add, cls: CONTACT,   box: [0.283, 0.117, 0.485, 0.158], note: "address under the name unboxed"}
+- {cv: CV_245, page: 1, op: add, cls: CONTACT,   box: [0.037, 0.152, 0.172, 0.230], note: "birth date / place / gender unboxed"}
+- {cv: CV_283, page: 1, op: add, cls: CONTACT,   box: [0.540, 0.068, 0.815, 0.090], note: "birth date / gender unboxed"}
+- {cv: CV_135, page: 1, op: add, cls: CONTACT,   box: [0.787, 0.270, 0.924, 0.310], note: "birth date unboxed"}
+- {cv: CV_116, page: 1, op: add, cls: CONTACT,   box: [0.405, 0.270, 0.645, 0.297], note: "city unboxed"}
+- {cv: CV_116, page: 1, op: add, cls: CONTACT,   box: [0.190, 0.672, 0.333, 0.691], note: "phone unboxed"}
+- {cv: CV_116, page: 1, op: add, cls: CONTACT,   box: [0.653, 0.672, 0.860, 0.691], note: "e-mail unboxed"}
+- {cv: CV_103, page: 2, op: add, cls: CONTACT,   box: [0.097, 0.873, 0.370, 0.935], note: "contact footer unboxed"}
+- {cv: CV_255, page: 1, op: add, cls: JOB_TITLE, box: [0.307, 0.163, 0.690, 0.196], note: "only job title, unboxed"}
+- {cv: CV_217, page: 1, op: add, cls: JOB_TITLE, box: [0.045, 0.418, 0.261, 0.478], note: "only job title 'Content -', unboxed"}
+- {cv: CV_217, page: 1, op: add, cls: JOB_TITLE, box: [0.086, 0.742, 0.337, 0.801], note: "only job title '... Marketing', unboxed"}
+- {cv: CV_151, page: 1, op: set, at: [0.70, 0.30], box: [0.450, 0.205, 0.918, 0.333], note: "SUMMARY no longer covers the name line"}
+- {cv: CV_151, page: 1, op: add, cls: NAME,      box: [0.605, 0.172, 0.905, 0.203], note: "name 'Đặng Thanh Hùng' had no NAME box"}
+
+# --- full page-by-page visual review (all 315 pages) ----------------------------------------------------
+- {cv: CV_14,  page: 1, op: add, cls: CONTACT, box: [0.095, 0.955, 0.650, 0.982], note: "address footer unboxed"}
+- {cv: CV_51,  page: 1, op: set, at: [0.50, 0.904], box: [0.081, 0.889, 0.921, 0.952], note: "CONTACT grown over the website line under it"}
+- {cv: CV_95,  page: 1, op: add, cls: CONTACT, box: [0.205, 0.964, 0.790, 0.988], note: "address footer unboxed"}
+- {cv: CV_99,  page: 1, op: add, cls: CONTACT, box: [0.095, 0.292, 0.395, 0.328], note: "website pill unboxed"}
+- {cv: CV_104, page: 1, op: add, cls: CONTACT, box: [0.675, 0.962, 0.855, 0.988], note: "@handle footer unboxed"}
+- {cv: CV_106, page: 1, op: add, cls: ACHIEVEMENT, box: [0.490, 0.790, 0.905, 0.930], note: "personal channel block unboxed (same content is ACHIEVEMENT in CV_105)"}
+- {cv: CV_107, page: 1, op: add, cls: CONTACT, box: [0.200, 0.957, 0.820, 0.984], note: "address footer unboxed"}
+- {cv: CV_119, page: 1, op: add, cls: SUMMARY, box: [0.055, 0.183, 0.535, 0.256], note: "intro paragraph under name unboxed"}
+- {cv: CV_136, page: 1, op: add, cls: JOB_TITLE, box: [0.125, 0.087, 0.400, 0.123], note: "'CONTENT CREATOR' tag inside NAME box"}
+- {cv: CV_148, page: 1, op: relabel, at: [0.567, 0.828], to: EDUCATION, note: "block lists only certificates; was EXPERIENCE"}
+- {cv: CV_179, page: 1, op: add, cls: JOB_TITLE, box: [0.680, 0.037, 0.935, 0.057], note: "job title top-right unboxed"}
+- {cv: CV_209, page: 1, op: add, cls: EDUCATION, box: [0.525, 0.231, 0.910, 0.286], note: "law licence (certificate) block unboxed"}
+- {cv: CV_215, page: 1, op: relabel, at: [0.490, 0.955], to: CONTACT, note: "contact footer was JOB_TITLE"}
+- {cv: CV_216, page: 1, op: add, cls: JOB_TITLE, box: [0.360, 0.057, 0.607, 0.087], note: "'Performance Marketer' inside NAME box"}
+- {cv: CV_233, page: 1, op: add, cls: JOB_TITLE, box: [0.722, 0.037, 0.905, 0.059], note: "'VISUAL STORYTELLER' job title unboxed"}
+- {cv: CV_243, page: 1, op: relabel, at: [0.730, 0.275], to: SUMMARY, note: "intro paragraph was JOB_TITLE"}
+- {cv: CV_244, page: 1, op: relabel, at: [0.230, 0.815], to: EDUCATION, note: "'Khóa học & giấy chứng nhận' (certificates only) was ACHIEVEMENT"}
+- {cv: CV_251, page: 1, op: relabel, at: [0.245, 0.761], to: EDUCATION, note: "'Chứng nhận & khóa học' (certificates only) was ACHIEVEMENT"}
+- {cv: CV_260, page: 1, op: add, cls: JOB_TITLE, box: [0.255, 0.131, 0.455, 0.152], note: "'@Cộng tác viên biên dịch' job title unboxed"}
+- {cv: CV_260, page: 1, op: add, cls: CONTACT, box: [0.462, 0.131, 0.735, 0.152], note: "facebook link next to job title unboxed"}

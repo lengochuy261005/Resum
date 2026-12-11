@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web_vi",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "D:/Python/ComputerVision/web_vi"],
+      "port": 8765
+    },
+    {
+      "name": "web_demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "D:/Final/web_demo", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Environments
+.venv/
+envs/
+node_modules/
+web_demo/node_modules/
+web_demo/dist/
+web_demo/dist-v/
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Raw data (large, not versioned; Label Studio URLs depend on PNG/)
+data/raw/
+PNG/
+data/processed/yolo/v1/images/
+data/processed/yolo/v1/vis/
+
+# Training / pipeline outputs
+experiments/
+outputs/
+models/
+_archive/
+data/interim/ls_rounds/
+
+# Binary artifacts
+*.pt
+*.zip
+*.tgz
+*.npz
+*.npy
+*.rar
+cache.db
+
+# Ultralytics label cache
+data/processed/yolo/v1/labels/*.cache
+
+# Datasets, weights and run folders (large; reproduced by training/*.py, listed in docs)
+data/processed/
+data/interim/
+data/external/
+runs/
+weights/
+*.onnx
+*.log
+docs/bao_cao/cu/
+.claude/settings.local.json
+
+# Personal data from CVs: never pushed (repo is public). Regenerate locally:
+#   web_demo/scripts/make_collection_data.py, web_demo/scripts/make_samples.py, labelstudio/*.py
+labelstudio/tasks/
+web_demo/src/lib/collectionData.ts
+web_demo/src/lib/samples.ts
+docs/bao_cao/*.docx
+docs/bao_cao/*.pdf

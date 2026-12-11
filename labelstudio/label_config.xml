@@ -1,0 +1,18 @@
+<View>
+  <Image name="page" valueList="$pages" zoom="true" zoomControl="true"/>
+  <RectangleLabels name="label" toName="page" strokeWidth="2">
+    <Label value="NAME"/>
+    <Label value="CONTACT"/>
+    <Label value="SUMMARY"/>
+    <Label value="EDUCATION"/>
+    <Label value="EXPERIENCE"/>
+    <Label value="SKILLS"/>
+    <Label value="CERTIFICATION"/>
+    <Label value="PROJECT"/>
+    <Label value="ACHIEVEMENT"/>
+    <Label value="LANGUAGE"/>
+    <Label value="REFERENCE"/>
+    <Label value="OTHER"/>
+    <Label value="JOB_TITLE"/>
+  </RectangleLabels>
+</View>

@@ -1,0 +1,38 @@
+<!-- Label Studio NER config: paste into Settings > Labeling Interface.
+     Tasks come from cvparse.pdf_layout with the ls-tasks option (outputs/ner/ner_tasks.json, command in the cvparse/pdf_layout.py docstring).
+     One task per CV. `section` regions are pre-filled from pdf_layout (predictions): fix wrong ones
+     by deleting/redrawing them; ner/data.py splits each CV back into sections with them.
+     EMAIL / PHONE / URL / DATE are left out on purpose: cvparse/regex_fields.py extracts them. -->
+<View>
+  <Header value="$cv"/>
+  <Header value="Section (sửa vùng sai)" size="6"/>
+  <Labels name="section" toName="text" choice="single">
+    <Label value="NAME"          background="#f4cccc"/>
+    <Label value="JOB_TITLE"     background="#c9daf8"/>
+    <Label value="CONTACT"       background="#d9ead3"/>
+    <Label value="SUMMARY"       background="#fff2cc"/>
+    <Label value="EDUCATION"     background="#e4d1f0"/>
+    <Label value="EXPERIENCE"    background="#fce5cd"/>
+    <Label value="SKILLS"        background="#e6f5c4"/>
+    <Label value="CERTIFICATION" background="#ead1c1"/>
+    <Label value="PROJECT"       background="#d0e0e3"/>
+    <Label value="ACHIEVEMENT"   background="#fde7f3"/>
+    <Label value="LANGUAGE"      background="#cfe2f3"/>
+    <Label value="REFERENCE"     background="#eeeeee"/>
+    <Label value="OTHER"         background="#dddddd"/>
+  </Labels>
+  <Header value="NER (phím 1-9)" size="6"/>
+  <Labels name="label" toName="text">
+    <Label value="PERSON"    background="#e6194b" hotkey="1"/>
+    <Label value="ADDRESS"   background="#3cb44b" hotkey="2"/>
+    <Label value="JOB_TITLE" background="#4363d8" hotkey="3"/>
+    <Label value="ORG"       background="#f58231" hotkey="4"/>
+    <Label value="SCHOOL"    background="#911eb4" hotkey="5"/>
+    <Label value="DEGREE"    background="#42d4f4" hotkey="6"/>
+    <Label value="MAJOR"     background="#f032e6" hotkey="7"/>
+    <Label value="SKILL"     background="#bfef45" hotkey="8"/>
+    <Label value="CERT"      background="#9a6324" hotkey="9"/>
+  </Labels>
+  <!-- word granularity: spans snap to whole words, matching ner/data.py tokenization -->
+  <Text name="text" value="$text" granularity="word"/>
+</View>

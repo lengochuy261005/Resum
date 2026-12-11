@@ -1,0 +1,15 @@
+<View>
+  <Image name="page" valueList="$pages" zoom="true" zoomControl="true"/>
+  <RectangleLabels name="label" toName="page" strokeWidth="2">
+    <Label value="NAME" background="#e6194b" hotkey="1"/>
+    <Label value="JOB_TITLE" background="#f58231" hotkey="2"/>
+    <Label value="CONTACT" background="#ffe119" hotkey="3"/>
+    <Label value="SUMMARY" background="#bfef45" hotkey="4"/>
+    <Label value="EDUCATION" background="#3cb44b" hotkey="5"/>
+    <Label value="EXPERIENCE" background="#4363d8" hotkey="6"/>
+    <Label value="SKILLS" background="#911eb4" hotkey="7"/>
+    <Label value="ACHIEVEMENT" background="#f032e6" hotkey="8"/>
+    <Label value="REFERENCE" background="#42d4f4" hotkey="9"/>
+    <Label value="OTHER" background="#a9a9a9" hotkey="0"/>
+  </RectangleLabels>
+</View>

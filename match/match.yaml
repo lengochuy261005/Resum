@@ -1,0 +1,65 @@
+# CV <-> JD scoring (match/jd.py). score = sum(weight * factor) * required-skill penalty, factors in [0, 1].
+# These are DEFAULTS: HR can change them per JD (CLI --weights, web demo sliders, "# weights:" line in the
+# JD file). Weights are rescaled to sum to 1, so any positive numbers work (e.g. percentages).
+weights:
+  skills: 0.35     # weighted share of JD skills found in the CV (see `skills` below)
+  semantic: 0.25   # E5 cosine(JD, CV profile), scaled as in `semantic_scale`
+  years: 0.15      # min(1, cv_years / jd_min_years); 1 when the JD gives no minimum
+  title: 0.10      # same position 1.0, same industry `same_industry`, else word-pair overlap of the two titles
+  degree: 0.10     # 1 if CV degree level >= required, 0.5 one level below, else 0
+  language: 0.05   # share of the JD's foreign languages found in the CV; 1 when the JD asks for none
+
+embedding_model: intfloat/multilingual-e5-small
+
+# minmax: scale the cosines over the candidate pool (best CV = 1, worst = 0; depends on who else applied).
+# fixed:  (cos - lo) / (hi - lo) clipped to [0, 1]; the same CV keeps its score in any pool.
+semantic_scale: {mode: minmax, lo: 0.78, hi: 0.90}
+
+# Per-skill weight inside the skills factor: sum(weight of matched) / sum(weight of all JD skills).
+skills:
+  important_weight: 3.0    # HR marked the skill as important ("# important:" / web checkbox), or it is required
+  soft_weight: 0.5         # soft skills (taxonomy soft_groups)
+  preferred_weight: 0.5    # skill on a "là lợi thế / ưu tiên / is a plus" line
+  implied_weight: 0.3      # core skill of the JD's position that the JD text does not mention
+  min_jd_skills: 4         # add implied skills only when the JD names fewer hard skills than this
+  required_penalty: 0.5    # score *= 1 - penalty * (missing required / required)
+  preferred_patterns: ['lợi thế', 'ưu tiên', 'điểm cộng', 'is a plus', 'nice to have', 'preferred', 'advantage']
+  required_patterns: ['bắt buộc', 'required', 'must have', 'mandatory']
+
+title:
+  same_industry: 0.6
+  # Word-overlap fallback compares word pairs (Vietnamese words are mostly two syllables: "kế toán" must not
+  # match "thiết kế") plus long unaccented single words ("designer"). Generic heads below are ignored.
+  stop: [nhân viên, chuyên viên, kỹ sư, trưởng phòng, trưởng nhóm, quản lý, thực tập, tập sinh, cao cấp, viên kinh,
+         senior, junior, intern, staff, executive, specialist, officer, manager, leader, assistant]
+
+# Skill vocabulary = data/external/skills/taxonomy.yaml + legacy aliases (cvparse/structure.py, ner/weak_rules.yaml)
+# + phrases that appear as a skill in at least `min_cv_count` CVs (data-driven, lowercase).
+vocab:
+  min_cv_count: 2
+  max_words: 4
+  min_chars: 3
+  # never a skill on their own: too generic, or noise from the weak labels
+  stop: ['kỹ năng', 'tiếng', 'thiết kế', 'quản lý', 'phát triển', 'marketing online', 'email', 'năng', 'website',
+         'hệ thống', 'office', 'node', 'word', 'sđt', 'hiện tại', 'chứng chỉ', 'điện thoại', 'thành viên',
+         'hoạt động', 'máy tính', 'tìm kiếm', 'viết', 'ngoại ngữ', 'c/c', 'công cụ phần mềm', 'facebook',
+         'tốt nghiệp loại giỏi', 'công việc tình nguyện', 'bác sĩ tình nguyện', 'nghiên cứu', 'lập trình',
+         'phần mềm quản lý', 'cơ sở dữ liệu', 'hiệp hội y học', 'công ty v-bits', 'v-bits', 'devx', '360care']
+
+# Near-duplicate CVs (match/similar.py): Jaccard of word 3-shingles of the CV text.
+near_duplicate: {shingle: 3, threshold: 0.8}
+
+# Highest level wins on the CV side; on the JD side the LOWEST level named in the requirement lines is the
+# minimum ("cao đẳng/đại học", "cao đẳng trở lên" -> 2). Keywords are matched lowercase.
+degree_levels:
+  1: ['thpt', 'trung học', 'high school']
+  2: ['cao đẳng', 'college', 'associate', 'trung cấp']
+  3: ['đại học', 'cử nhân', 'kỹ sư', 'university', 'bachelor', 'engineer degree']
+  4: ['thạc sĩ', 'master', 'mba', 'cao học']
+  5: ['tiến sĩ', 'phd', 'doctor']
+
+# JD minimum years: "3 năm kinh nghiệm", "tối thiểu 2 năm", "3+ years of experience", "at least 5 years"
+years_patterns:
+  - '(?:tối thiểu|ít nhất|trên|từ)?\s*(\d+(?:[.,]\d)?)\s*\+?\s*năm\s*(?:kinh nghiệm|kn|trở lên)'
+  - '(?:tối thiểu|ít nhất)\s*(\d+(?:[.,]\d)?)\s*năm'
+  - '(?:at least|minimum|min\.?)?\s*(\d+(?:[.,]\d)?)\s*\+?\s*years?'

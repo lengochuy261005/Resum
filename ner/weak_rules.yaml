@@ -1,0 +1,209 @@
+# Keyword rules for ner/weak_label.py (weak pre-labels for Label Studio; a human fixes them).
+# Matching is case-insensitive on NFC text (accents kept, unlike sections.yaml): "Đại học" != "Dai hoc"
+# would be too loose for entity boundaries, so both spellings are listed when CVs use both.
+# Each entity type is only searched inside the section labels listed under `sections`.
+
+sections:
+  PERSON: [NAME]
+  JOB_TITLE: [JOB_TITLE, EXPERIENCE, PROJECT, REFERENCE]
+  ORG: [EXPERIENCE, PROJECT, REFERENCE, ACHIEVEMENT, OTHER]
+  SCHOOL: [EDUCATION, CERTIFICATION, ACHIEVEMENT, SKILLS]
+  DEGREE: [EDUCATION, CERTIFICATION]
+  MAJOR: [EDUCATION, SKILLS]
+  CERT: [CERTIFICATION, LANGUAGE, EDUCATION, SKILLS, ACHIEVEMENT]
+  SKILL: [SKILLS, EXPERIENCE, PROJECT, SUMMARY, LANGUAGE]
+  ADDRESS: [CONTACT, NAME, JOB_TITLE, SUMMARY]
+
+limits:
+  person_max_words: 6
+  title_max_words: 9
+  skill_max_words: 6
+  cert_max_words: 12
+
+# A line segment is split on these separators before keyword tests (dates and labels are trimmed off).
+separators: ['|', ' / ', ' - ', ' – ', ' — ', '(', ')', '•', ';']
+
+job_title_heads:   # segment starting with one of these is a JOB_TITLE
+  - kỹ sư
+  - chuyên viên
+  - chuyên gia
+  - nhân viên
+  - trưởng phòng
+  - trưởng nhóm
+  - phó phòng
+  - tổ trưởng
+  - quản lý
+  - quản trị viên
+  - giám đốc
+  - phó giám đốc
+  - thực tập sinh
+  - trợ lý
+  - thư ký
+  - lập trình viên
+  - nhà thiết kế
+  - thiết kế viên
+  - giáo viên
+  - giảng viên
+  - kế toán
+  - kiểm toán viên
+  - điều dưỡng
+  - bác sĩ
+  - dược sĩ
+  - tư vấn viên
+  - biên tập viên
+  - phóng viên
+  - kỹ thuật viên
+  - cộng tác viên
+  - điều phối viên
+  - phân tích viên
+  - giám sát
+  - chủ nhiệm
+  - người sáng lập
+  - đồng sáng lập
+  - senior
+  - junior
+  - lead
+  - head of
+  - manager
+  - engineer
+  - developer
+  - designer
+  - intern
+  - assistant
+  - specialist
+  - analyst
+  - executive
+  - officer
+  - coordinator
+  - consultant
+  - director
+  - leader
+  - accountant
+  - content marketing
+  - marketing executive
+  - sales executive
+  - frontend developer
+  - backend developer
+  - fullstack developer
+  - data analyst
+  - data scientist
+
+job_title_prefixes: ['chức vụ', 'vị trí', 'position', 'role', 'title']
+
+org_heads:          # segment starting with (or containing) these is an ORG
+  - công ty
+  - cty
+  - tập đoàn
+  - ngân hàng
+  - tổng công ty
+  - doanh nghiệp
+  - cửa hàng
+  - nhà hàng
+  - khách sạn
+  - bệnh viện
+  - phòng khám
+  - trung tâm
+  - studio
+  - agency
+  - company
+  - corporation
+  - group
+  - bank
+  - hotel
+  - restaurant
+org_tails: ['jsc', 'ltd', 'co., ltd', 'corp', 'inc', 'tnhh', 'cổ phần', 'studio', 'agency', 'group', 'việt nam', 'vietnam']
+
+school_heads:
+  - đại học
+  - trường
+  - học viện
+  - cao đẳng
+  - viện
+  - thpt
+  - trung học
+  - university
+  - college
+  - institute
+  - academy
+  - school
+
+degree_heads:       # the degree word itself; text after it on the same segment is the MAJOR
+  - cử nhân
+  - thạc sĩ
+  - tiến sĩ
+  - kỹ sư
+  - bằng cử nhân
+  - bằng thạc sĩ
+  - bằng cao đẳng
+  - bằng tốt nghiệp
+  - bachelor of science
+  - bachelor of arts
+  - bachelor of
+  - bachelor
+  - master of science
+  - master of
+  - master
+  - mba
+  - phd
+  - associate degree
+  - diploma
+major_prefixes: ['chuyên ngành', 'ngành', 'major', 'khoa']
+
+cert_patterns:      # regexes (case-insensitive), matched anywhere in the allowed sections
+  - '\b(?:IELTS|TOEIC|TOEFL(?:\s*iBT)?|VSTEP|SAT|GRE|GMAT)\b(?:\s*(?:Academic|General|L&R|Listening\s*&\s*Reading))?(?:\s*[:\-]?\s*\d+(?:[.,]\d)?(?:\s*/\s*\d+)?)?'
+  - '\b\d+(?:[.,]\d)?\s*(?:IELTS|TOEIC)\b'
+  - '\b(?:HSK|TOCFL|TOPIK)\s*\d\b'
+  - '\bJLPT\s*N[1-5]\b|\bN[1-5]\s*JLPT\b'
+  - '\bMOS\b(?:\s+(?:Excel|Word|PowerPoint)(?:\s+\d{4})?)?'
+  - '\bIC3\b'
+  - '\b(?:AWS|Azure|Google Cloud|GCP)\s+Certified[\w\s\-–]{0,40}'
+  - '\b(?:PMP|CCNA|CCNP|CPA|ACCA|CFA|CISSP|ISTQB|PSM\s*I{1,3}|CSM)\b'
+  - '(?m)(?:^|(?<=\| )|(?<=: ))(?:[-•]\s*)?(?:chứng chỉ|chứng nhận|certificate of|certification in)\s[^\n|,;(]{2,60}'
+  - '[^\n|]{3,60}\b(?:certification|certificate|specialization)\b'
+
+skill_aliases:      # extra canonical skills (cvparse/structure.py SKILLS are added automatically)
+  Git: [git, github, gitlab]
+  Docker: [docker]
+  Kubernetes: [kubernetes, k8s]
+  HTML/CSS: [html, css, html/css, html5, css3]
+  PHP: [php]
+  Go: [golang]
+  Figma: [figma]
+  Illustrator: [illustrator, adobe illustrator, ai]
+  Premiere: [premiere, adobe premiere, premiere pro]
+  After Effects: [after effects, adobe after effects]
+  Canva: [canva]
+  AutoCAD: [autocad]
+  Power BI: [power bi, powerbi]
+  Tableau: [tableau]
+  SEO: [seo]
+  Google Ads: [google ads]
+  Facebook Ads: [facebook ads]
+  CapCut: [capcut]
+  MISA: [misa]
+  SAP: [sap]
+  Jira: [jira]
+  Scrum: [scrum, agile]
+  Deep Learning: [deep learning, học sâu]
+  Data Analysis: [data analysis, phân tích dữ liệu]
+  Tiếng Anh: [tiếng anh, english]
+  Tiếng Trung: [tiếng trung, chinese]
+  Tiếng Nhật: [tiếng nhật, japanese]
+  Tiếng Hàn: [tiếng hàn, korean]
+  Giao tiếp: [giao tiếp, kỹ năng giao tiếp, communication]
+  Làm việc nhóm: [làm việc nhóm, teamwork]
+  Quản lý thời gian: [quản lý thời gian, time management]
+  Giải quyết vấn đề: [giải quyết vấn đề, problem solving]
+
+# Lines in SKILLS that are not skills (ratings, level words, sub-headings).
+skill_stop: ['kỹ năng', 'skills', 'kỹ năng mềm', 'kỹ năng chuyên môn', 'soft skills', 'hard skills', 'phần mềm',
+             'software', 'tools', 'công cụ', 'ngôn ngữ', 'languages', 'tin học', 'trình độ', 'level',
+             'tốt', 'khá', 'cơ bản', 'nâng cao', 'thành thạo', 'good', 'basic', 'advanced', 'fluent', 'native']
+
+person_stop: ['company name', 'your name', 'xin chào', 'hello', 'career', 'curriculum vitae', 'resume', 'cv', 'profile']
+school_prefixes: ['trường', 'school', 'university', 'đơn vị đào tạo', 'nơi đào tạo']
+
+address_prefixes: ['địa chỉ', 'address', 'nơi ở', 'chỗ ở hiện tại', 'quê quán', 'hộ khẩu']
+address_words: ['đường', 'phường', 'quận', 'huyện', 'xã', 'tỉnh', 'thành phố', 'tp.', 'tp ', 'ngõ', 'ngách', 'hẻm',
+                'thị xã', 'thị trấn', 'hà nội', 'hồ chí minh', 'đà nẵng', 'cần thơ', 'hải phòng', 'huế', 'street', 'district',
+                'ward', 'city']

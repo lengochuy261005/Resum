@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Layout: lab bench — annotated page on the left, parsed sections and tags on the right. */
+@layer base {
+  :root {
+    --background: 225 22% 96%;
+    --foreground: 224 28% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 28% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 28% 14%;
+    --primary: 228 70% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 22% 92%;
+    --secondary-foreground: 224 28% 14%;
+    --muted: 225 22% 93%;
+    --muted-foreground: 224 12% 40%;
+    --accent: 228 60% 94%;
+    --accent-foreground: 228 70% 32%;
+    --destructive: 4 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 225 18% 86%;
+    --input: 225 18% 82%;
+    --ring: 228 70% 46%;
+    --radius: 0.45rem;
+    --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --background: 224 24% 9%; --foreground: 222 20% 92%; --card: 224 22% 13%; --card-foreground: 222 20% 92%;
+      --popover: 224 22% 13%; --popover-foreground: 222 20% 92%; --primary: 228 90% 74%; --primary-foreground: 224 30% 10%;
+      --secondary: 224 18% 18%; --secondary-foreground: 222 20% 92%; --muted: 224 18% 17%; --muted-foreground: 222 12% 64%;
+      --accent: 228 30% 22%; --accent-foreground: 228 90% 84%; --destructive: 4 75% 66%; --destructive-foreground: 224 30% 10%;
+      --border: 224 16% 24%; --input: 224 16% 28%; --ring: 228 90% 74%; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --background: 224 24% 9%; --foreground: 222 20% 92%; --card: 224 22% 13%; --card-foreground: 222 20% 92%;
+    --popover: 224 22% 13%; --popover-foreground: 222 20% 92%; --primary: 228 90% 74%; --primary-foreground: 224 30% 10%;
+    --secondary: 224 18% 18%; --secondary-foreground: 222 20% 92%; --muted: 224 18% 17%; --muted-foreground: 222 12% 64%;
+    --accent: 228 30% 22%; --accent-foreground: 228 90% 84%; --destructive: 4 75% 66%; --destructive-foreground: 224 30% 10%;
+    --border: 224 16% 24%; --input: 224 16% 28%; --ring: 228 90% 74%; color-scheme: dark;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; font-family: var(--font-body); }
+  h1, h2 { text-wrap: balance; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}

@@ -1,0 +1,32 @@
+# Versions pinned from the dist-info metadata in D:\Final\.venv (Python 3.13.11), 2026-10-22, refreshed 2026-12-11.
+# GPU: install the CUDA build of torch from pytorch.org FIRST (venv uses torch 2.14.1+cu130),
+# then: pip install -r requirements.txt
+torch==2.14.1
+
+# Layout (cvparse/, training/, labelstudio/)
+ultralytics==8.4.184
+pymupdf==2.0
+numpy==2.2.6
+pillow==12.3.0
+pyyaml==6.0.3
+easyocr==1.7.2            # default OCR (Vietnamese supported)
+huggingface_hub==1.33.0   # DocLayNet weights (training/download_doclaynet.py)
+
+# NER (ner/), Match JD (match/), RAG (rag/): PhoBERT-CRF + multilingual-e5 encoder
+transformers==5.19.0
+tokenizers==0.23.2
+safetensors==0.8.0
+pytorch-crf==0.7.2        # import torchcrf
+
+# Web app CV Hub (app/server.py)
+fastapi==0.165.2
+uvicorn==0.55.0
+python-multipart==0.0.34
+
+# Demo (app/demo_gradio.py)
+# gradio==6.29.0          # not installed in .venv; only app/demo_gradio.py needs it
+
+# Optional
+# pytesseract         # Tesseract OCR (needs Tesseract + 'vie' language pack)
+# docx2pdf            # only for .doc or DOCX with text_mode=ocr (DOCX rules branch reads the file directly)
+# Label Studio ML backend uses its own venv: D:\Final\envs\lsml (labelstudio\ml_backend\requirements.txt)

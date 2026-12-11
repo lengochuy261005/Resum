@@ -1,0 +1,44 @@
+{
+  "name": "cv-section-parser-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --outDir dist-v",
+    "preview": "vite preview",
+    "bundle": "vite build --outDir dist-v && python scripts/inline.py",
+    "test": "esbuild test/run.ts --bundle --platform=node --outfile=test/run.cjs --log-level=error --external:canvas --external:pdfjs-dist --external:jszip --external:@xmldom/xmldom && node test/run.cjs",
+    "build:hub": "vite build --config cvhub/vite.config.ts",
+    "dev:hub": "vite --config cvhub/vite.config.ts"
+  },
+  "dependencies": {
+    "@radix-ui/react-select": "^2.3.8",
+    "@radix-ui/react-slot": "^1.4.0",
+    "@radix-ui/react-tabs": "^1.1.22",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "docx-preview": "^0.4.1",
+    "jszip": "3.10.1",
+    "lucide-react": "^1.52.0",
+    "onnxruntime-web": "^1.30.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@xmldom/xmldom": "^0.9.12",
+    "autoprefixer": "^10.6.1",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.29",
+    "tailwindcss": "3.4.1",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}
